@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-powered document summarizer using NLP. Upload PDFs, DOCX, TXT files or paste a URL to get instant extractive or abstractive summaries.">
+    <title>AI Document Summarizer — Smart NLP Summaries</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Custom Styles -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+
+    <!-- ================================================================= -->
+    <!-- Hero / Header -->
+    <!-- ================================================================= -->
+    <header class="hero-section">
+        <div class="container">
+            <div class="text-center">
+                <div class="hero-icon-wrapper">
+                    <i class="bi bi-file-earmark-text hero-icon"></i>
+                </div>
+                <h1 class="hero-title">AI Document Summarizer</h1>
+                <p class="hero-subtitle">
+                    Upload a document or paste a URL — get an instant, intelligent summary
+                    powered by <span class="text-gradient">TextRank</span> &amp;
+                    <span class="text-gradient">BART</span> NLP models.
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- Main Content -->
+    <!-- ================================================================= -->
+    <main class="container main-content">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-8">
+
+                <!-- Input Card -->
+                <div class="glass-card">
+                    <!-- Tab navigation: File Upload | URL Input -->
+                    <ul class="nav nav-pills custom-tabs mb-4" id="inputTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="file-tab" data-bs-toggle="pill"
+                                    data-bs-target="#filePanel" type="button" role="tab"
+                                    aria-controls="filePanel" aria-selected="true">
+                                <i class="bi bi-cloud-upload me-2"></i>Upload File
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="url-tab" data-bs-toggle="pill"
+                                    data-bs-target="#urlPanel" type="button" role="tab"
+                                    aria-controls="urlPanel" aria-selected="false">
+                                <i class="bi bi-link-45deg me-2"></i>Paste URL
+                            </button>
+                        </li>
+                    </ul>
+
+                    <!-- Tab content -->
+                    <div class="tab-content" id="inputTabContent">
+
+                        <!-- File Upload Panel -->
+                        <div class="tab-pane fade show active" id="filePanel" role="tabpanel">
+                            <div class="drop-zone" id="dropZone">
+                                <div class="drop-zone-content">
+                                    <i class="bi bi-cloud-arrow-up drop-icon"></i>
+                                    <p class="drop-text">Drag &amp; drop your document here</p>
+                                    <p class="drop-hint">or click to browse files</p>
+                                    <span class="badge bg-secondary mt-2">PDF · DOCX · TXT — Max 16 MB</span>
+                                </div>
+                                <input type="file" id="fileInput" accept=".pdf,.docx,.txt" hidden>
+                            </div>
+                            <!-- File preview (hidden by default) -->
+                            <div class="file-preview d-none" id="filePreview">
+                                <div class="d-flex align-items-center gap-3">
+                                    <i class="bi bi-file-earmark-check file-preview-icon"></i>
+                                    <div class="flex-grow-1">
+                                        <p class="file-name mb-0" id="fileName"></p>
+                                        <small class="file-size text-muted" id="fileSize"></small>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-danger" id="removeFileBtn" type="button">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- URL Input Panel -->
+                        <div class="tab-pane fade" id="urlPanel" role="tabpanel">
+                            <div class="url-input-group">
+                                <i class="bi bi-globe url-input-icon"></i>
+                                <input type="url" id="urlInput" class="form-control url-input"
+                                       placeholder="https://en.wikipedia.org/wiki/Artificial_intelligence"
+                                       aria-label="URL to summarize">
+                            </div>
+                            <small class="text-muted mt-2 d-block">
+                                Paste any article or web page URL. Works best with text-heavy pages.
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Options Row -->
+                    <div class="options-row mt-4">
+                        <div class="row g-3">
+                            <!-- Summary Method -->
+                            <div class="col-md-6">
+                                <label class="form-label option-label">
+                                    <i class="bi bi-cpu me-1"></i> Summarization Method
+                                </label>
+                                <select class="form-select custom-select" id="methodSelect">
+                                    <option value="extractive" selected>
+                                        ⚡ Extractive (TextRank — Fast)
+                                    </option>
+                                    <option value="abstractive">
+                                        🧠 Abstractive (BART — AI Generated)
+                                    </option>
+                                </select>
+                            </div>
+                            <!-- Summary Type -->
+                            <div class="col-md-6">
+                                <label class="form-label option-label">
+                                    <i class="bi bi-sliders me-1"></i> Summary Length
+                                </label>
+                                <select class="form-select custom-select" id="typeSelect">
+                                    <option value="brief" selected>📝 Brief (3-5 sentences)</option>
+                                    <option value="detailed">📄 Detailed (7-10 sentences)</option>
+                                    <option value="bullet">📋 Bullet Points</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button class="btn btn-summarize w-100 mt-4" id="summarizeBtn" type="button">
+                        <span class="btn-text">
+                            <i class="bi bi-magic me-2"></i>Summarize Now
+                        </span>
+                        <span class="btn-loading d-none">
+                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                            Analyzing document...
+                        </span>
+                    </button>
+                </div>
+
+                <!-- ======================================================= -->
+                <!-- Results Card (hidden until summary is generated) -->
+                <!-- ======================================================= -->
+                <div class="glass-card result-card d-none" id="resultCard">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="result-title mb-0">
+                            <i class="bi bi-stars me-2"></i>Summary
+                        </h2>
+                        <button class="btn btn-sm btn-outline-light" id="copyBtn" title="Copy to clipboard">
+                            <i class="bi bi-clipboard me-1"></i>Copy
+                        </button>
+                    </div>
+
+                    <!-- Stats badges -->
+                    <div class="stats-row mb-3" id="statsRow">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <!-- Summary output -->
+                    <div class="summary-output" id="summaryOutput">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- ======================================================= -->
+                <!-- Error Alert (hidden by default) -->
+                <!-- ======================================================= -->
+                <div class="alert alert-danger alert-dismissible fade d-none" id="errorAlert" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <span id="errorMessage"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- Footer -->
+    <!-- ================================================================= -->
+    <footer class="footer-section">
+        <div class="container text-center">
+            <p class="mb-0 text-muted">
+                AI Document Summarizer &mdash; Built with Flask, spaCy &amp; Hugging Face Transformers
+            </p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Application Script -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
